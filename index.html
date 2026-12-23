@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ORBITAL: perjalanan menembus umur cahaya</title>
+    <meta name="description" content="Terbang dari orbit Bumi ke galaksi Pusaran. Semakin jauh Anda melihat, semakin tua cahayanya." />
+    <meta name="theme-color" content="#0B1640" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#log">Lewati ke log perjalanan</a>
+
+    <canvas id="space" tabindex="0" role="img" aria-label="Planet Bumi dalam tiga dimensi. Tekan tombol panah kiri atau kanan untuk memutarnya."></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+
+    <header class="top">
+      <a class="mark" href="#bumi">ORBITAL</a>
+      <nav aria-label="Halaman">
+        <a href="#log">Log perjalanan</a>
+        <button type="button" id="pause" aria-pressed="false">Jeda gerak</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="stop" id="bumi" data-stop="0" aria-labelledby="h-bumi">
+        <div class="panel">
+          <div class="copy">
+            <h1 id="h-bumi">Semakin jauh Anda melihat, semakin tua cahayanya.</h1>
+            <p>Mulai dari orbit Bumi, lalu menjauh sampai galaksi Pusaran. Di tiap perhentian, lihat apa yang sedang terjadi di Bumi ketika cahayanya berangkat.</p>
+            <a class="button" href="#mars">Terbang ke Mars</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="transit" data-transit="0"><div class="panel"><p class="caption">Bulan lewat. Cahayanya hanya butuh 1,3 detik untuk sampai ke Bumi.</p></div></section>
+
+      <section class="stop" id="mars" data-stop="1" aria-labelledby="h-mars">
+        <div class="panel">
+          <div class="copy">
+            <h2 id="h-mars">Mars</h2>
+            <p class="lead">Ketika cahaya ini berangkat, Anda mungkin sedang menyeduh kopi.</p>
+            <p>Jaraknya terus berubah. Saat terdekat, cahaya dari Mars tiba dalam 3 menit; saat terjauh, 22 menit. Karena itu robot penjelajah di sana harus mengambil banyak keputusan sendiri.</p>
+            <dl>
+              <div><dt>Gunung tertinggi</dt><dd>Olympus Mons, sekitar 22 km</dd></div>
+              <div><dt>Satu hari</dt><dd>24 jam 37 menit</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="transit" data-transit="1"><div class="panel"><p class="caption">Sabuk asteroid. Aslinya sangat lengang; di sini batunya kami rapatkan supaya terlihat.</p></div></section>
+
+      <section class="stop" id="saturnus" data-stop="2" aria-labelledby="h-saturnus">
+        <div class="panel">
+          <div class="copy">
+            <h2 id="h-saturnus">Saturnus</h2>
+            <p class="lead">Ketika cahaya ini berangkat, film yang baru selesai Anda tonton masih di adegan pembuka.</p>
+            <p>Cincin utamanya terentang ratusan ribu kilometer, tetapi tebalnya umumnya hanya sekitar 10 meter. Massa jenis planetnya lebih kecil daripada air.</p>
+            <dl>
+              <div><dt>Jarak dari Matahari</dt><dd>1,4 miliar km</dd></div>
+              <div><dt>Satu tahun</dt><dd>29,4 tahun Bumi</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="transit" data-transit="2"><div class="panel"><p class="caption">Keluar dari Tata Surya. Voyager 1 butuh sekitar 700.000 tahun untuk menempuh jarak ini.</p></div></section>
+
+      <section class="stop" id="trappist" data-stop="3" aria-labelledby="h-trappist">
+        <div class="panel">
+          <div class="copy">
+            <h2 id="h-trappist">TRAPPIST-1e</h2>
+            <p class="lead">Ketika cahaya ini berangkat, Komet Halley baru saja melintas dekat Bumi.</p>
+            <p>Planet berbatu ini mengitari bintang merah yang kecil dan redup. Satu sisinya mungkin selalu siang dan sisi lainnya selalu malam. Kalau ada laut, bisa jadi airnya hanya cair di tengah sisi siang, seperti rekaan di layar ini.</p>
+            <dl>
+              <div><dt>Ukuran</dt><dd>0,92 kali Bumi</dd></div>
+              <div><dt>Satu tahun</dt><dd>6,1 hari</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="transit wide" data-transit="3"><div class="panel"><p class="caption">Meninggalkan Bima Sakti. Di depan Anda Andromeda, galaksi besar terdekat.</p></div></section>
+
+      <section class="stop" id="andromeda" data-stop="4" aria-labelledby="h-andromeda">
+        <div class="panel">
+          <div class="copy">
+            <h2 id="h-andromeda">PA-99-N2 b</h2>
+            <p class="lead">Ketika cahaya ini berangkat, leluhur manusia mulai membuat perkakas batu.</p>
+            <p>Pada 1999, gravitasi sebuah bintang di Andromeda membelokkan cahaya bintang di belakangnya. Polanya cocok dengan bintang yang ditemani benda sekitar enam kali massa Jupiter. Rupanya di sini rekaan; belum ada yang pernah melihatnya.</p>
+            <dl>
+              <div><dt>Galaksi</dt><dd>Andromeda (M31)</dd></div>
+              <div><dt>Status</dt><dd>Kandidat, belum terkonfirmasi</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="transit wide" data-transit="4"><div class="panel"><p class="caption">Menuju galaksi Pusaran, sebelas kali lebih jauh daripada Andromeda.</p></div></section>
+
+      <section class="stop" id="pusaran" data-stop="5" aria-labelledby="h-pusaran">
+        <div class="panel">
+          <div class="copy">
+            <h2 id="h-pusaran">M51-ULS-1b</h2>
+            <p class="lead">Ketika cahaya ini berangkat, kerabat badak yang lebih tinggi dari jerapah berjalan di Asia.</p>
+            <p>Teleskop Chandra mencatat sebuah sumber sinar-X di galaksi Pusaran padam selama beberapa jam, seolah ada planet seukuran Saturnus lewat di depannya. Kesempatan berikutnya untuk memeriksa mungkin baru datang sekitar 70 tahun lagi.</p>
+            <dl>
+              <div><dt>Galaksi</dt><dd>Pusaran (M51)</dd></div>
+              <div><dt>Status</dt><dd>Kandidat, belum terkonfirmasi</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="log" id="log" aria-labelledby="h-log" tabindex="-1">
+        <h2 id="h-log">Enam cahaya yang baru Anda lewati</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr><th scope="col">Tujuan</th><th scope="col">Umur cahaya</th><th scope="col">Di Bumi saat itu</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><a href="#bumi">Bumi</a></th><td>0,0013 detik</td><td>Sekarang</td><td>Rumah</td></tr>
+              <tr><th scope="row"><a href="#mars">Mars</a></th><td>12,5 menit</td><td>Kopi sedang diseduh</td><td>Dijelajahi robot</td></tr>
+              <tr><th scope="row"><a href="#saturnus">Saturnus</a></th><td>80 menit</td><td>Film baru dimulai</td><td>Dikunjungi wahana</td></tr>
+              <tr><th scope="row"><a href="#trappist">TRAPPIST-1e</a></th><td>40,7 tahun</td><td>Komet Halley melintas</td><td>Terkonfirmasi</td></tr>
+              <tr><th scope="row"><a href="#andromeda">PA-99-N2 b</a></th><td>2,5 juta tahun</td><td>Perkakas batu pertama</td><td>Kandidat</td></tr>
+              <tr><th scope="row"><a href="#pusaran">M51-ULS-1b</a></th><td>28 juta tahun</td><td>Zaman badak raksasa</td><td>Kandidat</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="button" href="#bumi">Pulang ke Bumi</a>
+        <div class="sources">
+          <h3>Tentang data ini</h3>
+          <p>Umur cahaya Mars dan Saturnus memakai jarak rata-rata. Garis pantai Bumi memakai data Natural Earth; permukaan planet lain dibuat dengan rumus. Ukuran dan jarak di layar tidak berskala.</p>
+          <ul>
+            <li><a href="https://science.nasa.gov/mars/facts/">NASA: fakta Mars</a></li>
+            <li><a href="https://science.nasa.gov/saturn/facts/">NASA: fakta Saturnus</a></li>
+            <li><a href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/">NASA: sistem TRAPPIST-1</a></li>
+            <li><a href="https://arxiv.org/abs/1001.4342">Ingrosso dan De Paolis: PA-99-N2</a></li>
+            <li><a href="https://chandra.si.edu/photo/2021/m51/">NASA Chandra: M51-ULS-1b</a></li>
+            <li><a href="https://link.springer.com/article/10.1038/s42003-021-02170-6">Deng dkk.: Paraceratherium</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div class="deck" id="deck">
+      <div class="age">
+        <p class="what">Umur cahaya di depan Anda</p>
+        <p class="reading" id="age"><span class="value">0,0013</span> <span class="unit">detik</span></p>
+      </div>
+      <div class="helm">
+        <div class="turn" role="group" aria-label="Putar planet">
+          <button type="button" data-turn="-1" aria-label="Putar planet ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <span>Seret planet untuk memutar</span>
+          <button type="button" data-turn="1" aria-label="Putar planet ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        </div>
+        <nav class="rail" aria-label="Perhentian">
+          <svg class="arc" viewBox="0 0 560 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q280 -22 560 50" /></svg>
+          <ol>
+            <li><a href="#bumi"><span class="orb"></span><span class="name">Bumi</span></a></li>
+            <li><a href="#mars"><span class="orb"></span><span class="name">Mars</span></a></li>
+            <li><a href="#saturnus"><span class="orb"></span><span class="name">Saturnus</span></a></li>
+            <li><a href="#trappist"><span class="orb"></span><span class="name">TRAPPIST-1e</span></a></li>
+            <li><a href="#andromeda"><span class="orb"></span><span class="name">PA-99-N2 b</span></a></li>
+            <li><a href="#pusaran"><span class="orb"></span><span class="name">M51-ULS-1b</span></a></li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>

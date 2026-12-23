@@ -1,6 +1,6 @@
 # ORBITAL: dokumen desain
 
-Tanggal: 2026-12-23. Status: disetujui untuk dikerjakan (pemilik meminta: brainstorming, tulis semua MD, lalu kerjakan).
+Tanggal: 2026-12-23. Status: dikerjakan langsung atas permintaan pemilik (brainstorming, tulis semua MD, lalu kerjakan). Pilihan desain di bawah adalah usulan perancang dan masih terbuka untuk dikoreksi.
 
 ## Niat
 
