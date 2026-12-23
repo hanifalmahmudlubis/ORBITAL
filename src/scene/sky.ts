@@ -1,6 +1,6 @@
 import {
   BackSide, BufferAttribute, BufferGeometry, Color, CubeCamera, Group, LinearFilter, Mesh, NoColorSpace, Points,
-  Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLCubeRenderTarget, type WebGLRenderer, AdditiveBlending,
+  Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLCubeRenderTarget, type WebGLRenderer, AdditiveBlending, type Texture,
 } from 'three';
 import { LAST } from '../content/stops';
 import { smoothstep, splitU } from '../journey/math';
@@ -90,7 +90,7 @@ void main() {
 
 const STAR_TINTS = ['#9fc0ff', '#dfe8ff', '#ffffff', '#fff0d6', '#ffc99a'].map((c) => new Color(c));
 
-export function createSky(renderer: WebGLRenderer, size: number, starCount: number) {
+export function createSky(renderer: WebGLRenderer, noise: Texture, size: number, starCount: number) {
   const group = new Group();
   const sphere = new SphereGeometry(1400, 48, 32);
 
@@ -98,6 +98,7 @@ export function createSky(renderer: WebGLRenderer, size: number, starCount: numb
   const bakeMaterial = new ShaderMaterial({
     side: BackSide, depthTest: false, vertexShader: DIR_VERTEX, fragmentShader: BAKE_FRAGMENT,
     uniforms: {
+      uNoise: { value: noise },
       uBase: { value: new Color() }, uA: { value: new Color() }, uB: { value: new Color() },
       uPole: { value: new Vector3() }, uBand: { value: 0 }, uCloud: { value: 0 }, uSeed: { value: 0 },
     },

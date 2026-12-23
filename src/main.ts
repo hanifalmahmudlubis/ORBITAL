@@ -109,6 +109,7 @@ function goFlat() {
   root.classList.add('flat');
 }
 
+root.classList.add('live');
 measure();
 u = target();
 deck.update(u, 0, 0.016, true);

@@ -14,8 +14,8 @@ export interface GalaxySpec {
 }
 
 export const GALAXIES: Record<3 | 4, GalaxySpec> = {
-  3: { arms: 2, winding: 5.2, scatter: 0.34, core: '#ffd9a0', arm: '#8fb4ff', knot: '#ff9fb0', tilt: [0.42, 0, -0.5], companion: false },
-  4: { arms: 2, winding: 4.1, scatter: 0.17, core: '#ffe2b8', arm: '#8ea8ff', knot: '#ff7fb4', tilt: [1.2, 0, 0.35], companion: true },
+  3: { arms: 2, winding: 5.2, scatter: 1.15, core: '#ffd9a0', arm: '#8fb4ff', knot: '#ff9fb0', tilt: [0.42, 0, -0.5], companion: false },
+  4: { arms: 2, winding: 4.4, scatter: 0.72, core: '#ffe2b8', arm: '#8ea8ff', knot: '#ff7fb4', tilt: [1.2, 0, 0.35], companion: true },
 };
 
 const RADIUS = 105;
@@ -31,8 +31,8 @@ void main() {
   vec3 p = vec3(position.x * cos(a) - position.z * sin(a), position.y, position.x * sin(a) + position.z * cos(a));
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   float d = -mv.z;
-  gl_PointSize = clamp(aSize * 190. / max(d, 1.), 1.2, 9.) * uPixel;
-  vColor = aColor * uFade * smoothstep(1., 14., d);
+  gl_PointSize = clamp(aSize * 190. / max(d, 1.), 1.3, aSize > 6. ? 90. : 7.) * uPixel;
+  vColor = aColor * uFade * smoothstep(1., aSize > 6. ? 60. : 12., d);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -49,19 +49,23 @@ const GLOW_FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform float uFade;
 varying vec2 vUv;
+varying float vNear;
 void main() {
   float d = length(vUv - .5) * 2.;
   float g = pow(max(1. - d, 0.), 3.5) * .55 + pow(max(1. - d, 0.), 14.) * 1.6;
-  gl_FragColor = vec4(uColor * g * uFade, 1.);
+  gl_FragColor = vec4(uColor * g * uFade * vNear, 1.);
 }
 `;
 
 const GLOW_VERTEX = /* glsl */ `
 varying vec2 vUv;
+varying float vNear;
 uniform float uSize;
 void main() {
   vUv = uv;
   vec4 mv = modelViewMatrix * vec4(0., 0., 0., 1.);
+  /* Pijar inti meredup saat didekati, supaya kamera menembus bintang, bukan bidang putih. */
+  vNear = smoothstep(4., 130., -mv.z);
   mv.xy += position.xy * uSize;
   gl_Position = projectionMatrix * mv;
 }
@@ -115,8 +119,10 @@ export function createGalaxy(spec: GalaxySpec, count: number) {
       bright *= 1.15 - f * 0.55;
     }
     position.set([x, y, z], i * 3);
-    c.multiplyScalar(bright * (0.6 + Math.random() * 0.8)).toArray(color, i * 3);
-    size[i] = 0.9 + Math.random() ** 6 * 3;
+    // Sebagian kecil titik menjadi awan lebar yang redup, memberi lengan cahaya susu di sela bintang.
+    const haze = kind >= 0.26 && Math.random() < 0.05;
+    c.multiplyScalar(haze ? bright * 0.17 : bright * (1.1 + Math.random() * 1.5)).toArray(color, i * 3);
+    size[i] = haze ? 9 + Math.random() * 14 : 0.9 + Math.random() ** 6 * 3;
   }
 
   const fade = { value: 0 };
@@ -132,7 +138,7 @@ export function createGalaxy(spec: GalaxySpec, count: number) {
   }));
   const glow = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
     ...options, vertexShader: GLOW_VERTEX, fragmentShader: GLOW_FRAGMENT,
-    uniforms: { uFade: fade, uColor: { value: core }, uSize: { value: 95 } },
+    uniforms: { uFade: fade, uColor: { value: core }, uSize: { value: 70 } },
   }));
   points.frustumCulled = glow.frustumCulled = false;
   const group = new Group().add(points, glow);

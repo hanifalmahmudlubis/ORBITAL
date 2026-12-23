@@ -7,6 +7,7 @@ import { galaxyPos, PLANET_POS, poseAt, transitPoint } from '../journey/path';
 import { createAsteroids } from './asteroids';
 import { createEarthMap } from './earthMap';
 import { createGalaxy, GALAXIES } from './galaxy';
+import { createNoiseTexture } from './noise.glsl';
 import { createPlanet, MOON_SPEC, PLANETS } from './planets';
 import { createPost } from './post';
 import { createSky } from './sky';
@@ -37,13 +38,15 @@ export function createWorld(canvas: HTMLCanvasElement) {
   const light = new DirectionalLight(0xffffff, 3);
   scene.add(light, light.target, new AmbientLight(0x8fa0d0, 0.12));
 
+  const noise = createNoiseTexture();
   const earth = createEarthMap(small ? 2048 : 4096);
-  const planets = PLANETS.map((spec, i) => createPlanet(spec, PLANET_POS[i], small ? 24 : 40, earth.land, earth.landSoft));
-  const moonAt = transitPoint(0, 0.14, 1, new Vector3()).add(new Vector3(7, -1.5, -13));
-  const moon = createPlanet(MOON_SPEC, moonAt, 24, earth.land, earth.landSoft);
-  moon.group.scale.setScalar(2.2);
+  const planets = PLANETS.map((spec, i) => createPlanet(spec, PLANET_POS[i], small ? 24 : 40, noise, earth.land, earth.landSoft));
+  // Bulan ada di tengah transit, tepat ketika penghitung melewati 1,3 detik cahaya.
+  const moonAt = transitPoint(0, 0.52, 1, new Vector3()).add(new Vector3(9, 1, -8));
+  const moon = createPlanet(MOON_SPEC, moonAt, 24, noise, earth.land, earth.landSoft);
+  moon.group.scale.setScalar(5);
 
-  const sky = createSky(renderer, small ? 384 : 640, small ? 1600 : 3200);
+  const sky = createSky(renderer, noise, small ? 384 : 640, small ? 1600 : 3200);
   const stars = createStars(small ? 900 : 2200);
   const galaxies = { 3: createGalaxy(GALAXIES[3], small ? 14_000 : 42_000), 4: createGalaxy(GALAXIES[4], small ? 14_000 : 42_000) };
   const asteroids = createAsteroids(small ? 260 : 620, small ? 8 : 14);
@@ -51,7 +54,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
   scene.add(sky.group, stars.group, galaxies[3].group, galaxies[4].group, asteroids.group, suns.group, moon.group);
   planets.forEach((p) => scene.add(p.group));
 
-  const post = createPost(renderer, scene, camera, small ? 0 : 4);
+  const post = createPost(renderer, scene, camera, small ? 0 : 2);
 
   let width = 1;
   let height = 1;
@@ -60,7 +63,8 @@ export function createWorld(canvas: HTMLCanvasElement) {
   let shift = { x: 0, y: 0 };
   let time = 0;
   let spinTime = 0;
-  let slowFrames = 0;
+  let warmup = 0;
+  let spent = 0;
   let measured = 0;
   let bloom = true;
   let current = 0;
@@ -82,7 +86,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
     const aspect = width / height;
     // Layar tegak: kamera mundur dan planet naik supaya teks punya tempat di bawah.
     scale = aspect < 0.8 ? clamp(0.88 / aspect, 1.2, 2.1) : aspect < 1.25 ? 1.35 : 1;
-    shift = aspect < 0.8 ? { x: 0, y: 0.17 } : aspect < 1.25 ? { x: 0.16, y: 0.08 } : { x: 0.2, y: 0.02 };
+    shift = aspect < 0.8 ? { x: 0, y: 0.2 } : aspect < 1.25 ? { x: 0.16, y: 0.08 } : { x: 0.2, y: 0.02 };
     camera.aspect = aspect;
     galaxyPos(3, scale, galaxies[3].group.position);
     galaxyPos(4, scale, galaxies[4].group.position);
@@ -93,17 +97,20 @@ export function createWorld(canvas: HTMLCanvasElement) {
 
   /** Menurunkan mutu bila perangkat tidak sanggup; tidak pernah menaikkannya lagi. */
   function adapt(dt: number) {
-    if (dt > 0.25) return;
+    // Detik pertama berisi pemanasan shader, jadi tidak mewakili kecepatan sebenarnya.
+    if (dt > 0.25 || (warmup += dt) < 1.2) return;
     measured++;
-    if (dt > 0.022) slowFrames++;
-    if (measured < 90) return;
-    if (slowFrames > 60) {
-      if (ratio > 1) ratio = Math.max(1, ratio - 0.35);
-      else if (bloom) post.setBloom((bloom = false));
-      else if (ratio > 0.6) ratio -= 0.2;
+    spent += dt;
+    if (measured < 24 || spent < 0.8) return;
+    const average = spent / measured;
+    measured = spent = 0;
+    if (average < 0.022) return;
+    const floor = small ? 1 : 0.7;
+    if (ratio > floor) {
+      // Beban sebanding dengan jumlah piksel, jadi rasio turun menurut akar kelebihan waktunya.
+      ratio = Math.max(floor, ratio * clamp(Math.sqrt(0.017 / average), 0.6, 0.9));
       resize();
-    }
-    measured = slowFrames = 0;
+    } else if (bloom) post.setBloom((bloom = false));
   }
 
   function place(u: number, pointer: Frame['pointer'], dt: number, calm: boolean) {
@@ -197,6 +204,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
       // Untuk rel, setiap planet difoto dari sisi yang cukup terang.
       lens.position.set(0, p.spec.ring ? 0.22 : 0, 1).lerp(sun, sun.z < 0 ? 0.72 : 0).normalize().multiplyScalar(p.spec.ring ? 9.2 : 4.1).add(PLANET_POS[i]);
       lens.lookAt(PLANET_POS[i]);
+      renderer.toneMappingExposure = sun.z < 0 ? 0.4 : 1.05;
       renderer.clear();
       renderer.render(scene, lens);
       p.group.visible = false;
@@ -206,6 +214,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
       shot.getContext('2d')?.drawImage(canvas, 0, 0);
       return shot;
     });
+    renderer.toneMappingExposure = 1.05;
     scene.children.forEach((c, i) => (c.visible = wasVisible[i]));
     resize();
     return shots;
@@ -232,6 +241,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
     },
     dispose() {
       [...planets, moon, sky, stars, galaxies[3], galaxies[4], asteroids, suns, post].forEach((o) => o.dispose());
+      noise.dispose();
       earth.land.dispose();
       earth.landSoft.dispose();
       renderer.dispose();

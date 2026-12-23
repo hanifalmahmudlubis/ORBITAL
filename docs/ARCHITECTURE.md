@@ -37,6 +37,7 @@ Satu angka menggerakkan segalanya. Bilangan bulat berarti perhentian (`2` = Satu
 ## Kinerja
 
 - Planet yang tidak sedang dikunjungi disembunyikan, jadi paling banyak satu shader planet aktif.
+- Noise dihitung sekali menjadi tekstur 3D 96x96x96; shader hanya membacanya. Sebelumnya setiap piksel menghitung ulang noise dan halaman butuh sekitar 12 detik sampai tampil pada mesin uji; sekarang 1,6 sampai 3 detik.
 - Nebula dipanggang sekali ke cubemap.
-- Rasio piksel turun bertahap bila rata-rata frame melebihi 22 ms, lalu bloom dimatikan.
+- Rasio piksel turun bila rata-rata frame melebihi 22 ms (batas bawah 0,7 di desktop dan 1 di ponsel), lalu bloom dimatikan.
 - Render berhenti saat tab tersembunyi atau saat log perjalanan menutupi kanvas.

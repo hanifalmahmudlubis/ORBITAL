@@ -294,6 +294,12 @@ h2 + p {
   padding-bottom: calc(var(--deck) + 2.5rem);
 }
 
+/* Teks transit diam di tempat; kemunculannya diatur oleh posisi perjalanan. */
+.live .transit .panel {
+  position: fixed;
+  inset: 0;
+}
+
 .caption {
   max-width: 24ch;
   font: 600 clamp(1.375rem, 2.3vw, 2rem) / 1.2 var(--display);
@@ -308,7 +314,7 @@ h2 + p {
   pointer-events: none;
   background:
     linear-gradient(to bottom, var(--sky), transparent 6.5rem),
-    linear-gradient(to top, var(--sky) 1rem, transparent 13rem);
+    linear-gradient(to top, var(--sky) 1rem, transparent 15rem);
   opacity: 0.82;
 }
 
@@ -355,8 +361,9 @@ h2 + p {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--dust);
+  color: var(--starlight);
   font-size: 0.9375rem;
+  text-shadow: 0 0 0.75rem var(--sky), 0 0 0.25rem var(--sky);
   transition: opacity 180ms ease-out, visibility 180ms;
 }
 
@@ -604,7 +611,7 @@ tbody a:hover {
 
 @media (max-width: 767px), (max-aspect-ratio: 4 / 5) {
   :root {
-    --deck: 7rem;
+    --deck: 8.25rem;
   }
 
   body {
@@ -626,9 +633,9 @@ tbody a:hover {
   }
 
   .stop .panel::before {
-    inset: 38% 0 0;
-    background: linear-gradient(to top, var(--sky) 45%, transparent);
-    opacity: calc(var(--shown, 1) * 0.9);
+    inset: 34% 0 0;
+    background: linear-gradient(to top, var(--sky) 62%, transparent);
+    opacity: calc(var(--shown, 1) * 0.88);
   }
 
   .copy {
@@ -642,6 +649,7 @@ tbody a:hover {
   h2 {
     font-size: clamp(2rem, 10vw, 3.75rem);
     font-stretch: 100%;
+    text-shadow: 0 0 1.25rem var(--sky), 0 0 0.3rem var(--sky);
   }
 
   h1 + p,
@@ -667,6 +675,16 @@ tbody a:hover {
 
   .transit .panel {
     padding-bottom: calc(var(--deck) + 1.5rem);
+  }
+
+  .shade {
+    background:
+      linear-gradient(to bottom, var(--sky) 3rem, transparent 11rem),
+      linear-gradient(to top, var(--sky) 1rem, transparent 13rem);
+  }
+
+  .rail a[aria-current] .orb {
+    transform: translateY(-2px) scale(1.08);
   }
 
   .deck {
@@ -750,8 +768,25 @@ tbody a:hover {
 }
 
 @media (max-height: 520px) {
-  .copy dl {
+  :root {
+    --deck: 7rem;
+  }
+
+  .panel {
+    padding-top: 3.5rem;
+  }
+
+  .copy dl,
+  h1 + p {
     display: none;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  .button {
+    margin-top: 0.875rem;
   }
 
   .turn {

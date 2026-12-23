@@ -138,9 +138,9 @@ Surf surface(vec3 p) {
   float land = smoothstep(.3, .7, textureLod(uLand, coast, 0.).r);
   float shelf = textureLod(uLandSoft, uv, 0.).r;
 
-  float dry = around(p, 8., 23., .75) + around(p, 46., 24., .42) + around(p, 134., -25., .5)
-    + around(p, 98., 42., .55) * .9 + around(p, 20., -24., .3) + around(p, -110., 32., .32) * .8 + around(p, 65., 40., .4);
-  dry = clamp(dry * 1.7 + n1 * .9 - .1, 0., 1.);
+  float dry = around(p, 8., 23., .75) + around(p, 46., 24., .38) + around(p, 133., -25., .34) * 1.3
+    + around(p, 92., 41., .4) * .9 + around(p, 20., -24., .3) + around(p, -110., 32., .32) * .8 + around(p, 65., 40., .4);
+  dry = clamp(dry * 1.55 + n1 * .8 - .16, 0., 1.);
   vec3 forest = mix(vec3(.022, .075, .02), vec3(.06, .12, .035), smoothstep(-.3, .4, n2));
   vec3 temperate = mix(vec3(.07, .11, .04), vec3(.15, .15, .07), smoothstep(-.2, .3, n1 + n2 * .5));
   vec3 sand = mix(vec3(.42, .28, .14), vec3(.58, .43, .25), smoothstep(-.3, .3, n2));
@@ -176,13 +176,13 @@ Surf surface(vec3 p) {
   float broad = fbm(p * 1.5 + w * 1.4, 5);
   float fine = fbm(p * 9. + w, 5);
   float pits = craters(p * 5.) + craters(p * 13. + 4.) * .45;
-  vec3 col = mix(vec3(.46, .17, .065), vec3(.66, .32, .14), smoothstep(-.3, .3, broad + fine * .4));
-  col = mix(col, vec3(.13, .062, .045), smoothstep(.04, .3, -broad + fine * .35) * .85);
-  col *= 1. + pits * .5;
+  vec3 col = mix(vec3(.36, .1, .032), vec3(.56, .2, .075), smoothstep(-.3, .3, broad + fine * .4));
+  col = mix(col, vec3(.085, .032, .024), smoothstep(-.02, .22, -broad + fine * .35) * .85);
+  col *= 1. + pits * .35;
   float cap = smoothstep(.93, .965, abs(p.y) + fine * .05 + step(p.y, 0.) * -.015);
   Surf s;
   s.albedo = mix(col, vec3(.86, .83, .8), cap);
-  s.height = fine * .035 + broad * .03 + pits * .05;
+  s.height = fine * .03 + broad * .03 + pits * .035;
   s.gloss = 0.; s.night = vec3(0.); s.cloud = 0.;
   return s;
 }
@@ -219,15 +219,15 @@ Surf surface(vec3 p) {
   float a = degrees(acos(clamp(dot(p, normalize(vec3(-.62, .12, .72))), -1., 1.)));
   float n = fbm(p * 4., 6), f = fbm(p * 15., 4);
   float edge = a + n * 34.;
-  float cracks = smoothstep(.06, .0, abs(fbm(p * 6. + n, 5)));
-  vec3 sea = mix(vec3(.05, .12, .14), vec3(.015, .045, .065), smoothstep(30., 0., edge));
-  vec3 ice = mix(vec3(.72, .66, .64), vec3(.46, .4, .42), smoothstep(-.2, .4, f + n));
-  ice = mix(ice, vec3(.24, .11, .09), cracks * .75);
+  float cracks = smoothstep(.045, .0, abs(fbm(p * 4.5 + n * .6, 4)));
+  vec3 sea = mix(vec3(.03, .1, .13), vec3(.006, .03, .05), smoothstep(30., 0., edge));
+  vec3 ice = mix(vec3(.6, .54, .53), vec3(.36, .31, .33), smoothstep(-.2, .4, f + n));
+  ice = mix(ice, vec3(.3, .14, .12), cracks * .6);
   float frozen = smoothstep(36., 44., edge + f * 14.);
   float swirl = smoothstep(.04, .36, fbm(p * 3. + vec3(n, f * .4, uTime * .008), 6)) * smoothstep(62., 15., a);
   Surf s;
   s.albedo = mix(mix(sea, ice, frozen), vec3(.9), swirl * .75);
-  s.height = frozen * (.012 + f * .02 - cracks * .012);
+  s.height = frozen * f * .02;
   s.gloss = (1. - frozen) * (1. - swirl) * .7;
   s.night = vec3(0.); s.cloud = swirl;
   return s;
@@ -241,11 +241,11 @@ Surf surface(vec3 p) {
   float y = p.y + w.x * .11;
   float band = gnoise(vec3(2., y * 7., 1.)) + .55 * gnoise(vec3(4., y * 17., 3.));
   float curl = fbm(q * 3.5 + w * 2.6, 6);
-  vec3 col = mix(vec3(.02, .16, .18), vec3(.5, .8, .7), smoothstep(-.42, .4, band + curl * .55));
+  vec3 col = mix(vec3(.012, .11, .13), vec3(.34, .6, .52), smoothstep(-.42, .4, band + curl * .55));
   col = mix(col, vec3(.9, .5, .32), smoothstep(.14, .5, curl + band * .35) * .75);
   vec3 c = normalize(vec3(.12, -.32, .94));
-  float d = length((p - c) * vec3(1., 1.9, 1.));
-  col = mix(col, mix(vec3(.95, .42, .26), vec3(1., .82, .62), .5 + .5 * sin(d * 60. + curl * 9.)), smoothstep(.27, .2, d) * .9);
+  float d = length((p - c) * vec3(1., 1.9, 1.)) + curl * .05;
+  col = mix(col, mix(vec3(.62, .2, .1), vec3(.8, .48, .3), .5 + .5 * sin(d * 34. + curl * 14. + atan(p.y - c.y, p.x - c.x))), smoothstep(.25, .15, d) * .85);
   Surf s;
   s.albedo = col; s.height = curl * .008; s.gloss = 0.; s.cloud = 0.;
   s.night = vec3(.2, .05, .02) * smoothstep(-.1, .5, curl) * .35;
@@ -274,10 +274,10 @@ const NUSANTARA_YAW = -Math.PI / 2 - (118 * Math.PI) / 180;
 
 export const PLANETS: PlanetSpec[] = [
   { surface: EARTH, sun: sun(-0.62, 0.38, 0.68), sunColor: new Color(1.95, 1.88, 1.78), atmosphere: new Color(0.2, 0.46, 1), atmosphereStrength: 0.95, tilt: 0.2, startYaw: NUSANTARA_YAW, spin: 0.012 },
-  { surface: MARS, sun: sun(-0.8, 0.3, 0.42), sunColor: new Color(3, 2.8, 2.6), atmosphere: new Color(0.95, 0.5, 0.28), atmosphereStrength: 0.45, tilt: 0.3, startYaw: 1, spin: 0.02 },
-  { surface: SATURN, sun: sun(-0.62, 0.5, 0.55), sunColor: new Color(2, 1.92, 1.75), atmosphere: new Color(0.9, 0.7, 0.4), atmosphereStrength: 0.25, tilt: 0.34, startYaw: 0, spin: 0.03, ring: true, gas: true },
-  { surface: EYEBALL, sun: sun(-0.62, 0.12, 0.72), sunColor: new Color(3, 1.75, 1.2), atmosphere: new Color(1, 0.42, 0.3), atmosphereStrength: 0.8, tilt: 0, startYaw: 0, spin: 0 },
-  { surface: SUPER_JUPITER, sun: sun(-0.5, 0.5, 0.7), sunColor: new Color(2, 2, 1.95), atmosphere: new Color(0.3, 0.95, 0.85), atmosphereStrength: 0.6, tilt: -0.25, startYaw: 0, spin: 0.03, gas: true },
+  { surface: MARS, sun: sun(-0.8, 0.3, 0.42), sunColor: new Color(2.2, 2.05, 1.9), atmosphere: new Color(0.95, 0.42, 0.22), atmosphereStrength: 0.3, tilt: 0.3, startYaw: 1, spin: 0.02 },
+  { surface: SATURN, sun: sun(-0.62, 0.5, 0.55), sunColor: new Color(1.45, 1.38, 1.24), atmosphere: new Color(0.9, 0.7, 0.4), atmosphereStrength: 0.25, tilt: 0.34, startYaw: 0, spin: 0.03, ring: true, gas: true },
+  { surface: EYEBALL, sun: sun(-0.62, 0.12, 0.72), sunColor: new Color(2.1, 1.3, .95), atmosphere: new Color(1, 0.42, 0.3), atmosphereStrength: 0.8, tilt: 0, startYaw: 0, spin: 0 },
+  { surface: SUPER_JUPITER, sun: sun(-0.5, 0.5, 0.7), sunColor: new Color(1.75, 1.75, 1.7), atmosphere: new Color(0.3, 0.95, 0.85), atmosphereStrength: 0.6, tilt: -0.25, startYaw: 0, spin: 0.03, gas: true },
   { surface: VIOLET_GIANT, sun: sun(-0.13, 0.3, -0.95), sunColor: new Color(3.2, 3.5, 5), atmosphere: new Color(0.5, 0.42, 1), atmosphereStrength: 2.4, tilt: 0.45, startYaw: 0, spin: 0.03, gas: true },
 ];
 
@@ -297,10 +297,11 @@ export interface Planet {
   dispose(): void;
 }
 
-export function createPlanet(spec: PlanetSpec, center: Vector3, detail: number, land: Texture, landSoft: Texture): Planet {
+export function createPlanet(spec: PlanetSpec, center: Vector3, detail: number, noise: Texture, land: Texture, landSoft: Texture): Planet {
   const group = new Group();
   group.position.copy(center);
   const uniforms = {
+    uNoise: { value: noise },
     uTime: { value: 0 },
     uSun: { value: spec.sun },
     uSunColor: { value: spec.sunColor },
